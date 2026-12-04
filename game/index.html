@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0b121e">
+    <title>Starfall Survey — Flight Deck</title>
+    <link rel="icon" href="./mark.png" type="image/png">
+    <link rel="stylesheet" href="./atlas.css">
+    <script src="./src/main.js" type="module"></script>
+  </head>
+  <body>
+    <div id="instrument" data-screen="title">
+      <header class="mast">
+        <div class="identity"><span class="crest" data-icon="crest"></span><span>Starfall <i>Survey</i></span></div>
+        <div class="sector"><span class="brow">Current system</span><span id="sector-name"></span></div>
+        <nav class="tabs" aria-label="Flight views">
+          <button class="tab" id="deck-tab" data-action="deck"><span data-icon="ship"></span>Flight deck</button>
+          <button class="tab" id="chart-tab" data-action="chart"><span data-icon="orbits"></span>System chart</button>
+        </nav>
+        <div class="hardware">
+          <button class="tool" id="audio-key" data-action="mute" title="Mute sound (V)" aria-label="Mute sound"></button>
+          <button class="tool" id="pause-key" data-action="pause" title="Pause flight (P)" aria-label="Pause flight"><span data-icon="pause"></span></button>
+        </div>
+      </header>
+      <main id="stage">
+        <canvas id="viewport" aria-label="View from the Kestrel survey ship"></canvas>
+        <section class="welcome layer" aria-label="Mission briefing">
+          <div class="welcome-copy">
+            <div class="overline"><span class="dash"></span>Deep space expedition</div>
+            <h1>Starfall<br><em>Survey</em></h1>
+            <p class="pitch">Chart distant worlds and bring their secrets home.</p>
+            <p class="brief">You have five minutes and one tank. Coast between signals, scan for discoveries, and return to Port Meridian to bank your Data.</p>
+            <div class="actions"><button class="primary" data-action="start">Begin survey <span data-icon="arrow"></span></button><span class="key-hint"><kbd>Enter</kbd> to launch</span></div>
+            <button class="seed-control" data-action="new"><span data-icon="cycle"></span>Change system <span id="title-seed"></span></button>
+          </div>
+          <div id="title-caption" class="planet-caption"></div>
+        </section>
+        <section class="flight-ui layer" aria-label="Flight instruments">
+          <div class="telemetry glass">
+            <div class="panel-head"><span data-icon="telemetry"></span>Ship telemetry</div>
+            <div class="readout"><span>Fuel</span><strong id="fuel"></strong></div>
+            <div class="fuel-track"><i id="fuel-fill"></i></div>
+            <div class="readout data-read"><span>Data</span><strong id="data"></strong></div>
+            <div class="banked"><span data-icon="bank"></span><span id="banked"></span></div>
+            <div class="velocity"><span>Speed</span><b id="speed"></b></div>
+          </div>
+          <div class="window-card glass">
+            <div class="panel-head"><span data-icon="clock"></span>Survey window</div>
+            <strong id="clock"></strong><div class="time-rule"><i id="time-fill"></i></div>
+            <div class="world-count"><span class="light"></span><span id="world-count"></span></div>
+          </div>
+          <div class="flight-journal glass">
+            <div class="panel-head"><span data-icon="log"></span>Discovery log<span class="journal-count" id="log-count"></span></div>
+            <div id="log-tail"></div>
+          </div>
+          <div class="right-stack">
+            <div class="finding glass" id="finding"></div>
+            <button class="waypoint glass" data-action="chart"><span class="bearing"><span id="course-arrow" data-icon="bearing"></span></span><span class="way-text"><small>Waypoint</small><b id="way-name"></b></span><span class="way-range" id="way-range"></span><span data-icon="chevron"></span></button>
+          </div>
+          <div class="flight-status" id="flight-status"></div>
+        </section>
+        <section class="chart-ui layer" aria-label="System chart">
+          <div class="chart-heading"><div class="overline"><span class="dash"></span>System chart</div><h2 id="chart-name"></h2><p id="chart-meta" class="mono"></p></div>
+          <div class="chart-legend"><span><i class="legend-dot known"></i>Surveyed</span><span><i class="legend-dot unknown"></i>Contact</span><span><i class="legend-dot rich"></i>Rich signal</span><button id="ice-key" data-action="ice" title="Plot the nearest scanned ice belt"><span data-icon="specimen"></span>Plot ice belt</button></div>
+          <aside class="nav-panel glass">
+            <div class="panel-head"><span data-icon="route"></span>Route planner</div>
+            <div id="roster"></div>
+            <div id="contact-detail"></div>
+            <button class="primary chart-fly" data-action="deck"><span id="chart-return">Return to deck</span><span data-icon="arrow"></span></button>
+          </aside>
+        </section>
+        <section class="pause-ui layer" aria-label="Paused">
+          <div class="pause-box glass">
+            <div class="overline"><span class="dash"></span>Survey on hold</div>
+            <h2>Flight paused.</h2><p>The survey window and your ship are on standby.</p>
+            <button class="primary" data-action="resume">Resume flight <span data-icon="play"></span></button>
+            <div class="pause-guide"><b>Meridian uplink</b>Dock slowly to save all field Data. When the window closes, the relay recovers half of unbanked Data. Adrift, it recovers a quarter.</div>
+          </div>
+        </section>
+        <section class="report layer" aria-label="Mission report">
+          <div class="report-summary">
+            <div class="overline"><span class="dash"></span>Mission debrief</div>
+            <h2>Expedition filed.</h2><p class="report-reason" id="reason"></p>
+            <div class="rank"><div id="rank-seal"></div><div><small class="brow">Survey rank</small><h3 id="rank-title"></h3><span id="rank-tier" class="mono"></span></div></div>
+            <div id="totals" class="totals"></div>
+            <div id="report-stats"></div>
+            <div class="actions"><button class="primary" data-action="restart">Fly again <span data-icon="arrow"></span></button><span class="key-hint"><kbd>R</kbd> same system</span></div>
+          </div>
+          <div class="archive glass"><div class="archive-head"><div class="overline">Flight archive</div><h3>Discovery log</h3><span id="archive-count"></span></div><div id="archive-list" tabindex="0" aria-label="All mission entries, oldest first"></div></div>
+        </section>
+      </main>
+      <footer><div id="keys"></div><div class="callsign"><i class="light"></i>Kestrel–01</div></footer>
+    </div>
+    <p id="announcer" class="visually-hidden" role="status" aria-live="polite"></p>
+  </body>
+</html>
